@@ -3,6 +3,7 @@ package br.com.ocartaxo.komilles.destination
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Positive
 import jakarta.validation.constraints.Size
 import java.math.BigDecimal
@@ -22,9 +23,13 @@ data class DestinationCreateRequest(
     val price: BigDecimal,
     @field:Size(max = Destination.MAX_META_LENGTH, message = "Meta summary must have at most 160 characters")
     val meta: String? = null,
-    @field:Size(max = 5000, message = "Description must have at most 5000 characters")
+    @field:Size(max = MAX_DESCRIPTION_LENGTH, message = "Description must have at most 5000 characters")
     val description: String? = null,
-)
+) {
+    companion object {
+        const val MAX_DESCRIPTION_LENGTH = 5000
+    }
+}
 
 data class DestinationPutRequest(
     @field:NotBlank(message = "Destination name must not be blank")
@@ -41,11 +46,15 @@ data class DestinationPutRequest(
     @field:Size(max = Destination.MAX_META_LENGTH, message = "Meta summary must have at most 160 characters")
     val meta: String? = null,
     @field:NotBlank(message = "Destination description must not be blank")
-    @field:Size(max = 5000, message = "Description must have at most 5000 characters")
+    @field:Size(
+        max = DestinationCreateRequest.MAX_DESCRIPTION_LENGTH,
+        message = "Description must have at most 5000 characters",
+    )
     val description: String,
 )
 
 data class DestinationPatchRequest(
+    @field:Pattern(regexp = "(?s).*\\S.*", message = "Destination name must not be blank")
     @field:Size(
         min = 1,
         max = Destination.MAX_NAME_LENGTH,
@@ -61,7 +70,12 @@ data class DestinationPatchRequest(
     val price: BigDecimal? = null,
     @field:Size(max = Destination.MAX_META_LENGTH, message = "Meta summary must have at most 160 characters")
     val meta: String? = null,
-    @field:Size(min = 1, max = 5000, message = "Description must be between 1 and 5000 characters")
+    @field:Pattern(regexp = "(?s).*\\S.*", message = "Destination description must not be blank")
+    @field:Size(
+        min = 1,
+        max = DestinationCreateRequest.MAX_DESCRIPTION_LENGTH,
+        message = "Description must be between 1 and 5000 characters",
+    )
     val description: String? = null,
 )
 

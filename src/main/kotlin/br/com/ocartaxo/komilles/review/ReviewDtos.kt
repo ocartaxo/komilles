@@ -3,6 +3,7 @@ package br.com.ocartaxo.komilles.review
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.time.Instant
 
@@ -21,6 +22,7 @@ data class ReviewCreateRequest(
 )
 
 data class ReviewPatchRequest(
+    @field:Pattern(regexp = "(?s).*\\S.*", message = "Author name must not be blank")
     @field:Size(
         min = 1,
         max = Review.MAX_AUTHOR_NAME_LENGTH,
@@ -29,6 +31,7 @@ data class ReviewPatchRequest(
     val authorName: String? = null,
     @field:Size(max = Review.MAX_AUTHOR_PHOTO_URL_LENGTH, message = "Author photo URL must have at most 500 characters")
     val authorPhotoUrl: String? = null,
+    @field:Pattern(regexp = "(?s).*\\S.*", message = "Comment must not be blank")
     @field:Size(min = 1, max = Review.MAX_COMMENT_LENGTH, message = "Comment must be between 1 and 1000 characters")
     val comment: String? = null,
     @field:Min(value = 1, message = "Rating must be at least 1")
