@@ -4,31 +4,44 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 
 @Service
-class ReviewsService(
-    private val repository: ReviewsRepository,
-    private val mapper: ReviewMapper
+class ReviewsService(private val repository: ReviewsRepository) {
 
-) {
-
-    fun create(request: ReviewRequest): ReviewResponse {
-        val s = mapper.toEntity(request)
-        return mapper.toDTO(repository.save(s))
+    fun create(request: ReviewCreateRequest): ReviewResponse {
+        val s = request.toEntity()
+        return repository.save(s).toDTO()
     }
 
     fun show(id: Int): ReviewResponse = repository.findById(id)
-        .orElseThrow { RuntimeException("Depoimento de id `$id` não encontrado!") }.run { mapper.toDTO(this) }
+        .orElseThrow { RuntimeException("Depoimento de id `$id` não encontrado!") }.toDTO()
 
-    fun showAll(pageable: Pageable) = repository.findAll(pageable).map(mapper::toDTO)
+    fun showAll(pageable: Pageable) = repository.findAll(pageable).map(Review::toDTO)
     fun update(request: ReviewUpdateRequest): ReviewResponse {
-        val review = repository.findById(request.id)
+        val statement = repository.findById(request.id)
             .orElseThrow{ RuntimeException("Depoimento de id `${request.id}` não encontrado!") }
 
-        review.update(request)
+        statement.update(request)
 
-        return mapper.toDTO(review)
+        return statement.toDTO()
 
     }
 
     fun deleteBy(id: Int) = repository.deleteById(id)
 
 }
+
+private fun Review.update(request: ReviewUpdateRequest) {
+    this.review = request.review ?: this.review
+    this.photo = request.photo ?: this.photo
+}
+private fun ReviewCreateRequest.toEntity()  = Review(
+    username = this.username,
+    photo = this.photo,
+    review = this.review
+)
+
+private fun Review.toDTO() = ReviewResponse(
+    id = this.id!!,
+    username = this.username,
+    photo = this.photo,
+    review = this.review
+)

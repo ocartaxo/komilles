@@ -7,11 +7,17 @@ import org.springframework.stereotype.Service
 @Service
 class DestinationService(
     private val repository: DestinationRepository,
-    private val mapper: DestinationMapper
+    private val mapper: DestinationMapper,
+    private val chatGPTService: ChatGPTService
 ) {
 
 
     fun create(body: DestinationRequest): DestinationResponse {
+
+        if (body.description.isNullOrBlank()){
+            // popular o campo com um texto criado por IA
+            body.description = chatGPTService.generateDescription(body.name)
+        }
 
         val entity = mapper.toEntity(body)
 
