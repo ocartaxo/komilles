@@ -21,10 +21,7 @@ data class SecurityProperties(
         val allowedOrigins: List<String> = listOf("http://localhost:3000", "http://localhost:5173"),
     )
 
-    data class JwtProperties(
-        val hmacSecret: String = "",
-        val issuerUri: String = "",
-    )
+    data class JwtProperties(val hmacSecret: String = "", val issuerUri: String = "")
 
     data class RateLimitProperties(
         val enabled: Boolean = true,

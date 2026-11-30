@@ -45,18 +45,16 @@ class DestinationPhoto(
 
     override fun hashCode(): Int = effectiveClass(this).hashCode()
 
-    override fun toString(): String =
-        "DestinationPhoto(id=$id, objectKey='$objectKey', " +
-            "isCover=$isCover, displayOrder=$displayOrder)"
+    override fun toString(): String = "DestinationPhoto(id=$id, objectKey='$objectKey', " +
+        "isCover=$isCover, displayOrder=$displayOrder)"
 
     companion object {
         const val MAX_OBJECT_KEY_LENGTH = 512
 
-        private fun effectiveClass(instance: Any): Class<*> =
-            if (instance is HibernateProxy) {
-                instance.hibernateLazyInitializer.persistentClass
-            } else {
-                instance.javaClass
-            }
+        private fun effectiveClass(instance: Any): Class<*> = if (instance is HibernateProxy) {
+            instance.hibernateLazyInitializer.persistentClass
+        } else {
+            instance.javaClass
+        }
     }
 }

@@ -80,8 +80,7 @@ class Review(
 
     override fun hashCode(): Int = effectiveClass(this).hashCode()
 
-    override fun toString(): String =
-        "Review(id=$id, authorName='$authorName', rating=$rating, version=$version)"
+    override fun toString(): String = "Review(id=$id, authorName='$authorName', rating=$rating, version=$version)"
 
     companion object {
         const val MAX_AUTHOR_NAME_LENGTH = 255
@@ -98,11 +97,10 @@ class Review(
             }
         }
 
-        private fun effectiveClass(instance: Any): Class<*> =
-            if (instance is HibernateProxy) {
-                instance.hibernateLazyInitializer.persistentClass
-            } else {
-                instance.javaClass
-            }
+        private fun effectiveClass(instance: Any): Class<*> = if (instance is HibernateProxy) {
+            instance.hibernateLazyInitializer.persistentClass
+        } else {
+            instance.javaClass
+        }
     }
 }

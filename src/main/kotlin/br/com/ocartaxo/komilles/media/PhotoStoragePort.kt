@@ -10,11 +10,7 @@ data class PresignedUpload(
 )
 
 interface PhotoStoragePort {
-    fun generatePresignedUpload(
-        objectKey: String,
-        contentType: String,
-        contentLength: Long,
-    ): PresignedUpload
+    fun generatePresignedUpload(objectKey: String, contentType: String, contentLength: Long): PresignedUpload
 
     fun deleteObject(objectKey: String) {}
 }

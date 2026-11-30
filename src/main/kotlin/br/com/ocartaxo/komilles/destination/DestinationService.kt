@@ -31,10 +31,7 @@ class DestinationService internal constructor(
     fun getById(id: Long): DestinationResponse = findEntityById(id).toResponse(storageProperties.publicBaseUrl)
 
     @Transactional(readOnly = true)
-    fun list(
-        name: String?,
-        pageable: Pageable,
-    ): Page<DestinationResponse> {
+    fun list(name: String?, pageable: Pageable): Page<DestinationResponse> {
         val boundedPageable = boundPageable(pageable)
         val page =
             if (name.isNullOrBlank()) {
@@ -46,10 +43,7 @@ class DestinationService internal constructor(
     }
 
     @Transactional
-    fun replace(
-        id: Long,
-        request: DestinationPutRequest,
-    ): DestinationResponse {
+    fun replace(id: Long, request: DestinationPutRequest): DestinationResponse {
         val destination = findEntityById(id)
         destination.replace(
             name = request.name,
@@ -63,10 +57,7 @@ class DestinationService internal constructor(
     }
 
     @Transactional
-    fun patch(
-        id: Long,
-        request: DestinationPatchRequest,
-    ): DestinationResponse {
+    fun patch(id: Long, request: DestinationPatchRequest): DestinationResponse {
         val destination = findEntityById(id)
         destination.applyPatch(
             name = request.name,
@@ -86,10 +77,9 @@ class DestinationService internal constructor(
         logger.info { "Deleted destination id=$id" }
     }
 
-    internal fun findEntityById(id: Long): Destination =
-        repository
-            .findById(id)
-            .orElseThrow { DestinationNotFoundException(id.toString()) }
+    internal fun findEntityById(id: Long): Destination = repository
+        .findById(id)
+        .orElseThrow { DestinationNotFoundException(id.toString()) }
 
     private fun boundPageable(pageable: Pageable): Pageable =
         if (pageable.isPaged && pageable.pageSize > MAX_PAGE_SIZE) {

@@ -18,9 +18,7 @@ import org.springframework.web.util.UriComponentsBuilder
 @RestController
 @RequestMapping("/api/v1/destinations/{destinationId}/photos")
 @Tag(name = "Destination Photos", description = "Operations for presigned photo uploads and destination gallery")
-class DestinationPhotoController(
-    private val destinationPhotoService: DestinationPhotoService,
-) {
+class DestinationPhotoController(private val destinationPhotoService: DestinationPhotoService) {
     @PostMapping("/presign")
     @Operation(
         summary = "Generate presigned upload URL",
@@ -60,9 +58,7 @@ class DestinationPhotoController(
         summary = "List destination photos",
         description = "Returns all photos associated with a destination ordered by displayOrder and ID.",
     )
-    fun listPhotos(
-        @PathVariable destinationId: Long,
-    ): ResponseEntity<List<DestinationPhotoResponse>> {
+    fun listPhotos(@PathVariable destinationId: Long): ResponseEntity<List<DestinationPhotoResponse>> {
         val photos = destinationPhotoService.listPhotos(destinationId)
         return ResponseEntity.ok(photos)
     }
@@ -73,10 +69,7 @@ class DestinationPhotoController(
         description = "Removes a photo from the destination and cleans up the underlying object in storage.",
     )
     @SecurityRequirement(name = OpenApiConfig.BEARER_SECURITY_SCHEME)
-    fun deletePhoto(
-        @PathVariable destinationId: Long,
-        @PathVariable photoId: Long,
-    ): ResponseEntity<Unit> {
+    fun deletePhoto(@PathVariable destinationId: Long, @PathVariable photoId: Long): ResponseEntity<Unit> {
         destinationPhotoService.deletePhoto(destinationId, photoId)
         return ResponseEntity.noContent().build()
     }

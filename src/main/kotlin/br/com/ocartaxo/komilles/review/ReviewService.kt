@@ -17,10 +17,7 @@ class ReviewService internal constructor(
     private val destinationService: DestinationService,
 ) {
     @Transactional
-    fun create(
-        destinationId: Long,
-        request: ReviewCreateRequest,
-    ): ReviewResponse {
+    fun create(destinationId: Long, request: ReviewCreateRequest): ReviewResponse {
         val destination = destinationService.findEntityById(destinationId)
         val saved = repository.save(request.toEntity(destination))
         logger.info { "Created review id=${saved.id} for destinationId=$destinationId" }
@@ -28,10 +25,7 @@ class ReviewService internal constructor(
     }
 
     @Transactional(readOnly = true)
-    fun listByDestination(
-        destinationId: Long,
-        pageable: Pageable,
-    ): Page<ReviewResponse> {
+    fun listByDestination(destinationId: Long, pageable: Pageable): Page<ReviewResponse> {
         destinationService.findEntityById(destinationId)
         val boundedPageable = boundPageable(pageable)
         return repository
@@ -43,10 +37,7 @@ class ReviewService internal constructor(
     fun getById(id: Long): ReviewResponse = findEntityById(id).toResponse()
 
     @Transactional
-    fun patch(
-        id: Long,
-        request: ReviewPatchRequest,
-    ): ReviewResponse {
+    fun patch(id: Long, request: ReviewPatchRequest): ReviewResponse {
         val review = findEntityById(id)
         review.applyPatch(
             authorName = request.authorName,
@@ -66,10 +57,9 @@ class ReviewService internal constructor(
         logger.info { "Deleted review id=$id" }
     }
 
-    private fun findEntityById(id: Long): Review =
-        repository
-            .findById(id)
-            .orElseThrow { ReviewNotFoundException(id) }
+    private fun findEntityById(id: Long): Review = repository
+        .findById(id)
+        .orElseThrow { ReviewNotFoundException(id) }
 
     private fun boundPageable(pageable: Pageable): Pageable =
         if (pageable.isPaged && pageable.pageSize > DestinationService.MAX_PAGE_SIZE) {

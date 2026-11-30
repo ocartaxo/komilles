@@ -36,36 +36,25 @@ class GlobalExceptionHandler {
         ReviewNotFoundException::class,
         DestinationPhotoNotFoundException::class,
     )
-    fun handleNotFound(
-        ex: RuntimeException,
-        request: HttpServletRequest,
-    ): ProblemDetail =
-        buildProblem(
-            status = HttpStatus.NOT_FOUND,
-            title = "Resource Not Found",
-            detail = ex.message ?: "The requested resource was not found.",
-            code = "resource-not-found",
-            request = request,
-        )
+    fun handleNotFound(ex: RuntimeException, request: HttpServletRequest): ProblemDetail = buildProblem(
+        status = HttpStatus.NOT_FOUND,
+        title = "Resource Not Found",
+        detail = ex.message ?: "The requested resource was not found.",
+        code = "resource-not-found",
+        request = request,
+    )
 
     @ExceptionHandler(NoResourceFoundException::class)
-    fun handleNoResourceFound(
-        ex: NoResourceFoundException,
-        request: HttpServletRequest,
-    ): ProblemDetail =
-        buildProblem(
-            status = HttpStatus.NOT_FOUND,
-            title = "Endpoint Not Found",
-            detail = "No handler found for '${ex.resourcePath}'.",
-            code = "endpoint-not-found",
-            request = request,
-        )
+    fun handleNoResourceFound(ex: NoResourceFoundException, request: HttpServletRequest): ProblemDetail = buildProblem(
+        status = HttpStatus.NOT_FOUND,
+        title = "Endpoint Not Found",
+        detail = "No handler found for '${ex.resourcePath}'.",
+        code = "endpoint-not-found",
+        request = request,
+    )
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
-    fun handleMethodArgumentNotValid(
-        ex: MethodArgumentNotValidException,
-        request: HttpServletRequest,
-    ): ProblemDetail {
+    fun handleMethodArgumentNotValid(ex: MethodArgumentNotValidException, request: HttpServletRequest): ProblemDetail {
         val fieldErrors =
             ex.bindingResult.fieldErrors.associate { error ->
                 error.field to (error.defaultMessage ?: "Invalid value")
@@ -82,10 +71,7 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ConstraintViolationException::class)
-    fun handleConstraintViolation(
-        ex: ConstraintViolationException,
-        request: HttpServletRequest,
-    ): ProblemDetail {
+    fun handleConstraintViolation(ex: ConstraintViolationException, request: HttpServletRequest): ProblemDetail {
         val fieldErrors =
             ex.constraintViolations.associate { violation ->
                 violation.propertyPath.toString().substringAfterLast('.') to violation.message
@@ -108,10 +94,7 @@ class GlobalExceptionHandler {
         MethodArgumentTypeMismatchException::class,
         MissingServletRequestParameterException::class,
     )
-    fun handleBadRequest(
-        ex: Exception,
-        request: HttpServletRequest,
-    ): ProblemDetail {
+    fun handleBadRequest(ex: Exception, request: HttpServletRequest): ProblemDetail {
         val detail =
             when (ex) {
                 is InvalidMediaException -> ex.message
@@ -134,10 +117,7 @@ class GlobalExceptionHandler {
         OptimisticLockException::class,
         DataIntegrityViolationException::class,
     )
-    fun handleConflict(
-        ex: Exception,
-        request: HttpServletRequest,
-    ): ProblemDetail {
+    fun handleConflict(ex: Exception, request: HttpServletRequest): ProblemDetail {
         logger.warn(ex) { "Conflict while processing ${request.method} ${request.requestURI}" }
         return buildProblem(
             status = HttpStatus.CONFLICT,
@@ -149,10 +129,7 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(RateLimitExceededException::class)
-    fun handleRateLimit(
-        ex: RateLimitExceededException,
-        request: HttpServletRequest,
-    ): ResponseEntity<ProblemDetail> {
+    fun handleRateLimit(ex: RateLimitExceededException, request: HttpServletRequest): ResponseEntity<ProblemDetail> {
         val problem =
             buildProblem(
                 status = HttpStatus.TOO_MANY_REQUESTS,
@@ -173,10 +150,7 @@ class GlobalExceptionHandler {
         DescriptionGenerationException::class,
         StorageUnavailableException::class,
     )
-    fun handleUpstreamUnavailable(
-        ex: RuntimeException,
-        request: HttpServletRequest,
-    ): ProblemDetail {
+    fun handleUpstreamUnavailable(ex: RuntimeException, request: HttpServletRequest): ProblemDetail {
         logger.error(ex) { "External provider failure on ${request.method} ${request.requestURI}" }
         return buildProblem(
             status = HttpStatus.SERVICE_UNAVAILABLE,
@@ -188,10 +162,7 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception::class)
-    fun handleUnexpectedException(
-        ex: Exception,
-        request: HttpServletRequest,
-    ): ProblemDetail {
+    fun handleUnexpectedException(ex: Exception, request: HttpServletRequest): ProblemDetail {
         logger.error(ex) { "Unhandled exception on ${request.method} ${request.requestURI}" }
         return buildProblem(
             status = HttpStatus.INTERNAL_SERVER_ERROR,
@@ -208,11 +179,10 @@ class GlobalExceptionHandler {
         detail: String,
         code: String,
         request: HttpServletRequest,
-    ): ProblemDetail =
-        ProblemDetail.forStatusAndDetail(status, detail).apply {
-            this.title = title
-            this.type = URI.create("https://komilles.ocartaxo.com.br/problems/$code")
-            this.instance = URI.create(request.requestURI)
-            setProperty("timestamp", Instant.now().toString())
-        }
+    ): ProblemDetail = ProblemDetail.forStatusAndDetail(status, detail).apply {
+        this.title = title
+        this.type = URI.create("https://komilles.ocartaxo.com.br/problems/$code")
+        this.instance = URI.create(request.requestURI)
+        setProperty("timestamp", Instant.now().toString())
+    }
 }

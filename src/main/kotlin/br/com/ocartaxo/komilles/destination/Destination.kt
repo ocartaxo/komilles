@@ -44,12 +44,7 @@ class Destination(
     val photos: List<DestinationPhoto>
         get() = mutablePhotos.toList()
 
-    fun replace(
-        name: String,
-        price: BigDecimal,
-        meta: String?,
-        description: String,
-    ) {
+    fun replace(name: String, price: BigDecimal, meta: String?, description: String) {
         require(name.isNotBlank()) { "Destination name must not be blank" }
         require(price > BigDecimal.ZERO) { "Destination price must be positive" }
         require(description.isNotBlank()) { "Destination description must not be blank" }
@@ -83,11 +78,7 @@ class Destination(
         }
     }
 
-    fun addPhoto(
-        objectKey: String,
-        isCover: Boolean = false,
-        displayOrder: Int = 0,
-    ): DestinationPhoto {
+    fun addPhoto(objectKey: String, isCover: Boolean = false, displayOrder: Int = 0): DestinationPhoto {
         require(objectKey.isNotBlank()) { "Photo object key must not be blank" }
         if (isCover) {
             mutablePhotos.forEach { it.isCover = false }
@@ -122,11 +113,10 @@ class Destination(
 
         private fun normalizePrice(value: BigDecimal): BigDecimal = value.setScale(PRICE_SCALE, RoundingMode.HALF_UP)
 
-        private fun effectiveClass(instance: Any): Class<*> =
-            if (instance is HibernateProxy) {
-                instance.hibernateLazyInitializer.persistentClass
-            } else {
-                instance.javaClass
-            }
+        private fun effectiveClass(instance: Any): Class<*> = if (instance is HibernateProxy) {
+            instance.hibernateLazyInitializer.persistentClass
+        } else {
+            instance.javaClass
+        }
     }
 }

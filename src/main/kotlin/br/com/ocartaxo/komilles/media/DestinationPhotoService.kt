@@ -26,10 +26,7 @@ class DestinationPhotoService internal constructor(
     private val storageProperties: StorageProperties,
 ) {
     @Transactional(readOnly = true)
-    fun presignUpload(
-        destinationId: Long,
-        request: PhotoPresignRequest,
-    ): PhotoPresignResponse {
+    fun presignUpload(destinationId: Long, request: PhotoPresignRequest): PhotoPresignResponse {
         val normalizedContentType = request.contentType.trim().lowercase(Locale.ROOT)
         val extension =
             CONTENT_TYPE_TO_EXTENSION[normalizedContentType]
@@ -66,10 +63,7 @@ class DestinationPhotoService internal constructor(
         )
     }
 
-    fun registerPhoto(
-        destinationId: Long,
-        request: DestinationPhotoRegisterRequest,
-    ): DestinationPhotoResponse {
+    fun registerPhoto(destinationId: Long, request: DestinationPhotoRegisterRequest): DestinationPhotoResponse {
         val destination = destinationService.findEntityById(destinationId)
         val normalizedKey = validateObjectKeyForDestination(destinationId, request.objectKey)
 
@@ -98,10 +92,7 @@ class DestinationPhotoService internal constructor(
             .map { it.toPhotoResponse(destinationId) }
     }
 
-    fun deletePhoto(
-        destinationId: Long,
-        photoId: Long,
-    ) {
+    fun deletePhoto(destinationId: Long, photoId: Long) {
         destinationService.findEntityById(destinationId)
         val photo =
             photoRepository
@@ -123,10 +114,7 @@ class DestinationPhotoService internal constructor(
         logger.info { "Deleted photo id=$photoId for destinationId=$destinationId" }
     }
 
-    private fun validateObjectKeyForDestination(
-        destinationId: Long,
-        rawObjectKey: String,
-    ): String {
+    private fun validateObjectKeyForDestination(destinationId: Long, rawObjectKey: String): String {
         val normalizedKey = rawObjectKey.trim()
         val expectedPrefix = "$DESTINATIONS_PREFIX/$destinationId/"
         val relativeKey = normalizedKey.removePrefix(expectedPrefix)

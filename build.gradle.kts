@@ -89,11 +89,15 @@ kotlin {
 spotless {
     kotlin {
         target("src/**/*.kt")
-        ktlint("1.5.0")
+        ktlint("1.5.0").editorConfigOverride(
+            mapOf("max_line_length" to "120"),
+        )
     }
     kotlinGradle {
         target("*.gradle.kts")
-        ktlint("1.5.0")
+        ktlint("1.5.0").editorConfigOverride(
+            mapOf("max_line_length" to "120"),
+        )
     }
 }
 
@@ -111,4 +115,6 @@ tasks.bootJar {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    systemProperty("api.version", "1.44")
+    environment("DOCKER_API_VERSION", "1.44")
 }

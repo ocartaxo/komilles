@@ -20,9 +20,7 @@ import org.springframework.web.util.UriComponentsBuilder
 
 @RestController
 @Tag(name = "Reviews", description = "Operations for managing visitor reviews")
-class ReviewController(
-    private val reviewService: ReviewService,
-) {
+class ReviewController(private val reviewService: ReviewService) {
     @PostMapping("/api/v1/destinations/{destinationId}/reviews")
     @Operation(
         summary = "Create a review for a destination",
@@ -59,10 +57,7 @@ class ReviewController(
         summary = "Get review by ID",
         description = "Returns details of a single visitor review.",
     )
-    fun getById(
-        @PathVariable id: Long,
-    ): ResponseEntity<ReviewResponse> =
-        ResponseEntity.ok(reviewService.getById(id))
+    fun getById(@PathVariable id: Long): ResponseEntity<ReviewResponse> = ResponseEntity.ok(reviewService.getById(id))
 
     @PatchMapping("/api/v1/reviews/{id}")
     @Operation(
@@ -73,8 +68,7 @@ class ReviewController(
     fun patch(
         @PathVariable id: Long,
         @Valid @RequestBody request: ReviewPatchRequest,
-    ): ResponseEntity<ReviewResponse> =
-        ResponseEntity.ok(reviewService.patch(id, request))
+    ): ResponseEntity<ReviewResponse> = ResponseEntity.ok(reviewService.patch(id, request))
 
     @DeleteMapping("/api/v1/reviews/{id}")
     @Operation(
@@ -82,9 +76,7 @@ class ReviewController(
         description = "Deletes an existing visitor review.",
     )
     @SecurityRequirement(name = OpenApiConfig.BEARER_SECURITY_SCHEME)
-    fun delete(
-        @PathVariable id: Long,
-    ): ResponseEntity<Unit> {
+    fun delete(@PathVariable id: Long): ResponseEntity<Unit> {
         reviewService.deleteById(id)
         return ResponseEntity.noContent().build()
     }

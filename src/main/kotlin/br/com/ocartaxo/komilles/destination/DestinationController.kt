@@ -24,9 +24,7 @@ import org.springframework.web.util.UriComponentsBuilder
 @RestController
 @RequestMapping("/api/v1/destinations")
 @Tag(name = "Destinations", description = "Operations for managing travel destinations")
-class DestinationController(
-    private val destinationService: DestinationService,
-) {
+class DestinationController(private val destinationService: DestinationService) {
     @PostMapping
     @Operation(
         summary = "Create a new destination",
@@ -54,17 +52,14 @@ class DestinationController(
     fun list(
         @RequestParam(required = false) name: String? = null,
         @ParameterObject pageable: Pageable,
-    ): ResponseEntity<Page<DestinationResponse>> =
-        ResponseEntity.ok(destinationService.list(name, pageable))
+    ): ResponseEntity<Page<DestinationResponse>> = ResponseEntity.ok(destinationService.list(name, pageable))
 
     @GetMapping("/{id}")
     @Operation(
         summary = "Get destination by ID",
         description = "Returns details and photos for a single destination.",
     )
-    fun getById(
-        @PathVariable id: Long,
-    ): ResponseEntity<DestinationResponse> =
+    fun getById(@PathVariable id: Long): ResponseEntity<DestinationResponse> =
         ResponseEntity.ok(destinationService.getById(id))
 
     @PutMapping("/{id}")
@@ -76,8 +71,7 @@ class DestinationController(
     fun replace(
         @PathVariable id: Long,
         @Valid @RequestBody request: DestinationPutRequest,
-    ): ResponseEntity<DestinationResponse> =
-        ResponseEntity.ok(destinationService.replace(id, request))
+    ): ResponseEntity<DestinationResponse> = ResponseEntity.ok(destinationService.replace(id, request))
 
     @PatchMapping("/{id}")
     @Operation(
@@ -88,8 +82,7 @@ class DestinationController(
     fun patch(
         @PathVariable id: Long,
         @Valid @RequestBody request: DestinationPatchRequest,
-    ): ResponseEntity<DestinationResponse> =
-        ResponseEntity.ok(destinationService.patch(id, request))
+    ): ResponseEntity<DestinationResponse> = ResponseEntity.ok(destinationService.patch(id, request))
 
     @DeleteMapping("/{id}")
     @Operation(
@@ -97,9 +90,7 @@ class DestinationController(
         description = "Deletes an existing destination and its associated photos and reviews.",
     )
     @SecurityRequirement(name = OpenApiConfig.BEARER_SECURITY_SCHEME)
-    fun delete(
-        @PathVariable id: Long,
-    ): ResponseEntity<Unit> {
+    fun delete(@PathVariable id: Long): ResponseEntity<Unit> {
         destinationService.deleteById(id)
         return ResponseEntity.noContent().build()
     }

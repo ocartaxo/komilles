@@ -10,19 +10,22 @@ import org.springframework.core.Ordered
 import org.springframework.core.PriorityOrdered
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
-import org.springframework.http.client.SimpleClientHttpRequestFactory
+import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
+import java.net.http.HttpClient
 
 @Configuration
 class OpenAiConfig {
     @Bean(OPENAI_REST_CLIENT)
-    fun openAiRestClient(
-        restClientBuilder: RestClient.Builder,
-        properties: OpenAiProperties,
-    ): RestClient {
+    fun openAiRestClient(restClientBuilder: RestClient.Builder, properties: OpenAiProperties): RestClient {
+        val httpClient =
+            HttpClient
+                .newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(properties.connectTimeout)
+                .build()
         val requestFactory =
-            SimpleClientHttpRequestFactory().apply {
-                setConnectTimeout(properties.connectTimeout)
+            JdkClientHttpRequestFactory(httpClient).apply {
                 setReadTimeout(properties.readTimeout)
             }
 
@@ -49,21 +52,17 @@ class OpenAiConfig {
 
         @Bean
         @JvmStatic
-        fun resilienceAspectOrderPostProcessor(): BeanPostProcessor =
-            object : BeanPostProcessor, PriorityOrdered {
-                override fun getOrder(): Int = Ordered.HIGHEST_PRECEDENCE
+        fun resilienceAspectOrderPostProcessor(): BeanPostProcessor = object : BeanPostProcessor, PriorityOrdered {
+            override fun getOrder(): Int = Ordered.HIGHEST_PRECEDENCE
 
-                override fun postProcessAfterInitialization(
-                    bean: Any,
-                    beanName: String,
-                ): Any {
-                    if (bean is CircuitBreakerConfigurationProperties) {
-                        bean.circuitBreakerAspectOrder = CIRCUIT_BREAKER_ASPECT_ORDER
-                    } else if (bean is RetryConfigurationProperties) {
-                        bean.retryAspectOrder = RETRY_ASPECT_ORDER
-                    }
-                    return bean
+            override fun postProcessAfterInitialization(bean: Any, beanName: String): Any {
+                if (bean is CircuitBreakerConfigurationProperties) {
+                    bean.circuitBreakerAspectOrder = CIRCUIT_BREAKER_ASPECT_ORDER
+                } else if (bean is RetryConfigurationProperties) {
+                    bean.retryAspectOrder = RETRY_ASPECT_ORDER
                 }
+                return bean
             }
+        }
     }
 }
