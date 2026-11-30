@@ -1,19 +1,17 @@
 package br.com.ocartaxo.komilles.domain.destination
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.NotEmpty
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
+import jakarta.validation.constraints.Positive
 
-@Serializable
 data class DestinationRequest(
-    @NotBlank
-    @SerialName("destino")
+    @field:NotBlank
+    @JsonProperty("destino")
     val name: String,
-    @NotBlank
-    @SerialName("foto")
+    @field:NotBlank
+    @JsonProperty("foto")
     val photo: String,
-    @NotEmpty
-    @SerialName("preco")
-    val price: Double
+    @field:Positive
+    @JsonProperty("preco")
+    val price: Double,
 )

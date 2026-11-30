@@ -1,14 +1,23 @@
-
 spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/komilles-test
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
-
   flyway:
-    url: jdbc:postgresql://localhost:5432/komilles-test
-    user: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
     clean-disabled: false
+
+resilience4j:
+  retry:
+    instances:
+      openaiDescription:
+        waitDuration: 50ms
+
+app:
+  ai:
+    openai:
+      api-key: test-openai-api-key
+      connect-timeout: 1s
+      read-timeout: 1s
+  security:
+    jwt:
+      hmac-secret: test-only-komilles-hmac-secret-key-at-least-32-bytes
+    rate-limit:
+      enabled: true
+      max-requests-per-window: 20
+      window-duration: 1m

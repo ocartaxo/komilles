@@ -1,17 +1,15 @@
 package br.com.ocartaxo.komilles.domain.review
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class ReviewCreateRequest(
-    @NotBlank
-    @SerialName("usuario")
+    @field:NotBlank
+    @JsonProperty("usuario")
     val username: String,
-    @NotBlank
-    @SerialName("depoimento")
+    @field:NotBlank
+    @JsonProperty("depoimento")
     val review: String,
-    @SerialName("foto")
-    val photo: String
+    @JsonProperty("foto")
+    val photo: String,
 )

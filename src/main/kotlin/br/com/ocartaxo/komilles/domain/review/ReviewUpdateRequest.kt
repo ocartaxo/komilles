@@ -1,13 +1,11 @@
 package br.com.ocartaxo.komilles.domain.review
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
+import com.fasterxml.jackson.annotation.JsonProperty
 
-@Serializable
 data class ReviewUpdateRequest(
     val id: Int,
-    @SerialName("depoimento")
+    @JsonProperty("depoimento")
     val review: String? = null,
-    @SerialName("foto")
-    val photo: String? = null
+    @JsonProperty("foto")
+    val photo: String? = null,
 )

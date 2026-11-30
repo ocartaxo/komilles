@@ -7,44 +7,40 @@ import org.springframework.stereotype.Service
 @Service
 class DestinationService(
     private val repository: DestinationRepository,
-    private val mapper: DestinationMapper,
-    private val chatGPTService: ChatGPTService
+    private val chatGPTService: ChatGPTService,
 ) {
-
-
-    fun create(body: DestinationRequest): DestinationResponse {
-
-        if (body.description.isNullOrBlank()){
-            // popular o campo com um texto criado por IA
+    fun create(body: DestinationCreateRequest): DestinationResponse {
+        if (body.description.isNullOrBlank()) {
             body.description = chatGPTService.generateDescription(body.name)
         }
-
-        val entity = mapper.toEntity(body)
-
+        val entity = DestinationMapper.toEntity(body)
         repository.save(entity)
-
-        return mapper.toDTO(entity)
+        return DestinationMapper.toDTO(entity)
     }
 
-    fun getById(id: Int): DestinationResponse = repository.findById(id)
-        .orElseThrow { DestinationNotFoundException("${id}(id)") }
-        .run { mapper.toDTO(this) }
+    fun getById(id: Int): DestinationResponse =
+        repository
+            .findById(id)
+            .orElseThrow { DestinationNotFoundException("${id}(id)") }
+            .let(DestinationMapper::toDTO)
 
+    fun getByName(destinationName: String) =
+        repository
+            .findDestinationByName(destinationName)
+            .orElseThrow { DestinationNotFoundException(destinationName) }
 
-    fun getByName(destinationName: String) = repository.findDestinationByName(destinationName)
-        .orElseThrow{ DestinationNotFoundException(destinationName) }
+    fun getAll(pageable: Pageable) = repository.findAll(pageable).map(DestinationMapper::toDTO)
 
-    fun getAll(pageable: Pageable) = repository.findAll(pageable).map(mapper::toDTO)
     fun update(body: DestinationUpdateRequest): DestinationResponse {
-        val dest = repository.findById(body.id).orElseThrow { DestinationNotFoundException(body.id.toString()) }
-
+        val dest =
+            repository
+                .findById(body.id)
+                .orElseThrow { DestinationNotFoundException(body.id.toString()) }
         dest.update(body)
-
-        return mapper.toDTO(dest)
+        return DestinationMapper.toDTO(dest)
     }
 
     fun deleteById(id: Int) {
         repository.deleteById(id)
     }
-
 }
