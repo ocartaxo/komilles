@@ -12,26 +12,21 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 @Configuration
 @EnableWebSecurity
 class SecurityConfigs {
-
     @Bean
     @Throws(Exception::class)
-    fun filterChain(http: HttpSecurity): SecurityFilterChain {
-
-        return http.authorizeHttpRequests { request -> request.anyRequest().permitAll() }
-            .csrf { csrf -> csrf.disable() }.build()
-
-    }
+    fun filterChain(http: HttpSecurity): SecurityFilterChain =
+        http
+            .authorizeHttpRequests { request -> request.anyRequest().permitAll() }
+            .csrf { csrf -> csrf.disable() }
+            .build()
 
     @Bean
     fun corsMapping(): CorsConfigurationSource {
-
         val configuration = CorsConfiguration()
         configuration.allowedOrigins = listOf("*")
         configuration.allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE")
         val source = UrlBasedCorsConfigurationSource()
         source.registerCorsConfiguration("/**", configuration)
         return source
-
     }
-
 }

@@ -8,6 +8,7 @@ import org.springframework.boot.runApplication
 @ConfigurationPropertiesScan
 class KoMillesApplication
 
+@Suppress("SpreadOperator")
 fun main(args: Array<String>) {
     runApplication<KoMillesApplication>(*args)
 }

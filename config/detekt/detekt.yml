@@ -63,5 +63,9 @@ style:
   ReturnCount:
     active: true
     max: 4
+  UnnecessaryAbstractClass:
+    active: true
+    ignoreAnnotated:
+      - 'MappedSuperclass'
   WildcardImport:
     active: true

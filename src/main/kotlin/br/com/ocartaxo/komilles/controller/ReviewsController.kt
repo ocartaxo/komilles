@@ -1,45 +1,63 @@
 package br.com.ocartaxo.komilles.controller
 
-import br.com.ocartaxo.komilles.domain.review.ReviewCreateRequest
-import br.com.ocartaxo.komilles.domain.review.ReviewResponse
-import br.com.ocartaxo.komilles.domain.review.ReviewUpdateRequest
-import br.com.ocartaxo.komilles.domain.review.ReviewsService
-import io.swagger.v3.oas.annotations.tags.Tag
+import br.com.ocartaxo.komilles.review.ReviewCreateRequest
+import br.com.ocartaxo.komilles.review.ReviewPatchRequest
+import br.com.ocartaxo.komilles.review.ReviewResponse
+import br.com.ocartaxo.komilles.review.ReviewService
 import jakarta.validation.Valid
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault
-import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.util.UriComponentsBuilder
 
-@Tag(name = "Depoimentos", description = "CRUD para depoimentos")
 @RestController
 @RequestMapping("/api/depoimentos")
 class ReviewsController(
-    private val service: ReviewsService
+    private val service: ReviewService,
 ) {
-
     @PostMapping
     fun create(
-        @RequestBody @Valid request: ReviewCreateRequest,
-        builder: UriComponentsBuilder
+        @RequestParam destinationId: Long,
+        @Valid @RequestBody request: ReviewCreateRequest,
+        builder: UriComponentsBuilder,
     ): ResponseEntity<ReviewResponse> {
-        val review = service.create(request)
-        val uri = builder.buildAndExpand("/api/depoimentos-home/${review.id}").toUri()
-
+        val review = service.create(destinationId, request)
+        val uri = builder.path("/api/depoimentos/{id}").buildAndExpand(review.id).toUri()
         return ResponseEntity.created(uri).body(review)
     }
 
     @GetMapping
-    fun list(@PageableDefault(size = 10) pageable: Pageable) = ResponseEntity.ok(service.showAll(pageable))
+    fun list(
+        @RequestParam destinationId: Long,
+        @PageableDefault(size = 10) pageable: Pageable,
+    ): ResponseEntity<Page<ReviewResponse>> = ResponseEntity.ok(service.listByDestination(destinationId, pageable))
 
     @GetMapping("/{id}")
-    fun show(@PathVariable id: Int): ResponseEntity<ReviewResponse> = ResponseEntity.ok(service.show(id))
+    fun show(
+        @PathVariable id: Long,
+    ): ResponseEntity<ReviewResponse> = ResponseEntity.ok(service.getById(id))
 
-    @RequestMapping(method = [RequestMethod.PUT, RequestMethod.PATCH])
-    fun update(@RequestBody request: ReviewUpdateRequest) = ResponseEntity.ok(service.update(request))
+    @PatchMapping("/{id}")
+    fun patch(
+        @PathVariable id: Long,
+        @Valid @RequestBody request: ReviewPatchRequest,
+    ): ResponseEntity<ReviewResponse> = ResponseEntity.ok(service.patch(id, request))
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: Int) = ResponseEntity.status(HttpStatus.NO_CONTENT).body(service.deleteBy(id))
+    fun delete(
+        @PathVariable id: Long,
+    ): ResponseEntity<Unit> {
+        service.deleteById(id)
+        return ResponseEntity.noContent().build()
+    }
 }

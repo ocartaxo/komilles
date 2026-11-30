@@ -1,5 +1,9 @@
 package br.com.ocartaxo.komilles.infra.exception
 
-data class DestinationNotFoundException(
-    val attr: String
-): RuntimeException("Nenhum destino com a informação `$attr` foi encontrado!")
+class DestinationNotFoundException(
+    val identifier: String,
+) : RuntimeException("Destination with identifier '$identifier' was not found")
+
+class ReviewNotFoundException(
+    val id: Long,
+) : RuntimeException("Review with id '$id' was not found")

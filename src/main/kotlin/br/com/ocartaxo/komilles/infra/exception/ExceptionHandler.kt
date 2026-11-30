@@ -49,7 +49,10 @@ class ExceptionHandler {
                 path = request.servletPath,
                 status = HttpStatus.BAD_REQUEST,
                 error = HttpStatus.BAD_REQUEST.name,
-                message = ex.bindingResult.fieldErrors.associate { e -> e.field to e.defaultMessage }.toString(),
+                message =
+                    ex.bindingResult.fieldErrors
+                        .associate { e -> e.field to e.defaultMessage }
+                        .toString(),
             ),
         )
 
