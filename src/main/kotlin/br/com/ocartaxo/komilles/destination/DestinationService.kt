@@ -1,6 +1,5 @@
 package br.com.ocartaxo.komilles.destination
 
-import br.com.ocartaxo.komilles.domain.destination.ChatGPTService
 import br.com.ocartaxo.komilles.infra.config.StorageProperties
 import br.com.ocartaxo.komilles.shared.domain.DestinationNotFoundException
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -15,22 +14,21 @@ private val logger = KotlinLogging.logger {}
 @Service
 class DestinationService internal constructor(
     private val repository: DestinationRepository,
-    private val chatGPTService: ChatGPTService,
+    private val descriptionGenerator: DestinationDescriptionGenerator,
     private val storageProperties: StorageProperties,
 ) {
     @Transactional
     fun create(request: DestinationCreateRequest): DestinationResponse {
         val description =
             request.description?.takeIf { it.isNotBlank() }
-                ?: chatGPTService.generateDescription(request.name.trim())
+                ?: descriptionGenerator.generate(request.name.trim())
         val saved = repository.save(request.toEntity(description))
         logger.info { "Created destination id=${saved.id} name='${saved.name}'" }
         return saved.toResponse(storageProperties.publicBaseUrl)
     }
 
     @Transactional(readOnly = true)
-    fun getById(id: Long): DestinationResponse =
-        findEntityById(id).toResponse(storageProperties.publicBaseUrl)
+    fun getById(id: Long): DestinationResponse = findEntityById(id).toResponse(storageProperties.publicBaseUrl)
 
     @Transactional(readOnly = true)
     fun list(
