@@ -1,20 +1,104 @@
-
 spring:
+  application:
+    name: komilles
+  threads:
+    virtual:
+      enabled: true
   datasource:
-    url: jdbc:postgresql://localhost:5432/komilles
-    username: ${DB_NAME}
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:komilles}
+    username: ${DB_USERNAME:komilles}
+    password: ${DB_PASSWORD:komilles}
     driver-class-name: org.postgresql.Driver
-
   jpa:
-    show-sql: on
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
     properties:
       hibernate:
-        format_sql: true
-
-
+        jdbc:
+          time_zone: UTC
+        default_batch_fetch_size: 20
   flyway:
-    driver-class-name: org.postgresql.Driver
-    user: ${DB_NAME}
-    password: ${DB_PASSWORD}
-    url: jdbc:postgresql://localhost:5432/komilles
+    enabled: true
+  data:
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 50
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+resilience4j:
+  retry:
+    instances:
+      openaiDescription:
+        maxAttempts: 3
+        waitDuration: 300ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.HttpClientErrorException$TooManyRequests
+  circuitbreaker:
+    instances:
+      openaiDescription:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 2
+        recordExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.HttpClientErrorException$TooManyRequests
+
+app:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      model: ${OPENAI_MODEL:gpt-4o-mini}
+      connect-timeout: ${OPENAI_CONNECT_TIMEOUT:3s}
+      read-timeout: ${OPENAI_READ_TIMEOUT:10s}
+      fallback-enabled: ${OPENAI_FALLBACK_ENABLED:true}
+  storage:
+    s3:
+      endpoint: ${S3_ENDPOINT:http://localhost:9000}
+      public-base-url: ${S3_PUBLIC_BASE_URL:http://localhost:9000/komilles-photos}
+      region: ${S3_REGION:us-east-1}
+      bucket: ${S3_BUCKET:komilles-photos}
+      access-key: ${S3_ACCESS_KEY:minioadmin}
+      secret-key: ${S3_SECRET_KEY:minioadmin123}
+      path-style-access: ${S3_PATH_STYLE_ACCESS:true}
+      presign-ttl: ${S3_PRESIGN_TTL:15m}
+      max-file-size-bytes: ${S3_MAX_FILE_SIZE_BYTES:5242880}
+  security:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+    jwt:
+      hmac-secret: ${JWT_HMAC_SECRET:}
+      issuer-uri: ${JWT_ISSUER_URI:}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      max-requests-per-window: ${RATE_LIMIT_MAX_REQUESTS:10}
+      window-duration: ${RATE_LIMIT_WINDOW:1m}

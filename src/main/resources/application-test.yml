@@ -1,0 +1,23 @@
+spring:
+  flyway:
+    clean-disabled: false
+
+resilience4j:
+  retry:
+    instances:
+      openaiDescription:
+        waitDuration: 50ms
+
+app:
+  ai:
+    openai:
+      api-key: test-openai-api-key
+      connect-timeout: 1s
+      read-timeout: 1s
+  security:
+    jwt:
+      hmac-secret: test-only-komilles-hmac-secret-key-at-least-32-bytes
+    rate-limit:
+      enabled: true
+      max-requests-per-window: 20
+      window-duration: 1m

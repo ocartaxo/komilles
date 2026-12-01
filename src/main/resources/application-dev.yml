@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  security:
+    jwt:
+      hmac-secret: ${JWT_HMAC_SECRET:dev-only-komilles-hmac-secret-key-at-least-32-bytes}
