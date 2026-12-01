@@ -13,6 +13,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import com.github.tomakehurst.wiremock.stubbing.Scenario
 import io.github.resilience4j.circuitbreaker.CircuitBreaker
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry
+import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -37,6 +38,7 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestPropertySource
+import java.time.Duration
 
 @SpringBootTest(classes = [OpenAiDescriptionGeneratorWireMockTest.TestApplication::class])
 @ActiveProfiles("test")
@@ -168,7 +170,15 @@ class OpenAiDescriptionGeneratorWireMockTest {
         val result = descriptionGenerator.generate("Reykjavik")
 
         assertTrue(result.contains("Reykjavik is a captivating travel destination"))
-        wireMockServer.verify(EXPECTED_MAX_RETRY_ATTEMPTS, postRequestedFor(urlEqualTo(CHAT_COMPLETIONS_URI)))
+        await()
+            .atMost(Duration.ofSeconds(VERIFY_TIMEOUT_SECONDS))
+            .pollInterval(Duration.ofMillis(VERIFY_POLL_INTERVAL_MS))
+            .untilAsserted {
+                wireMockServer.verify(
+                    EXPECTED_MAX_RETRY_ATTEMPTS,
+                    postRequestedFor(urlEqualTo(CHAT_COMPLETIONS_URI)),
+                )
+            }
     }
 
     @Test
@@ -232,6 +242,8 @@ class OpenAiDescriptionGeneratorWireMockTest {
         private const val EXPECTED_MAX_RETRY_ATTEMPTS = 3
         private const val EXPECTED_CALLS_BEFORE_OPEN = 6
         private const val DELAY_EXCEEDING_READ_TIMEOUT_MS = 950
+        private const val VERIFY_TIMEOUT_SECONDS = 3L
+        private const val VERIFY_POLL_INTERVAL_MS = 25L
 
         private val wireMockServer: WireMockServer =
             WireMockServer(wireMockConfig().dynamicPort()).apply {
